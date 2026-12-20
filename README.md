@@ -2,7 +2,7 @@
 
 **🌐 Interactive site: [aodhangit.github.io/r1-genai-policy](https://aodhangit.github.io/r1-genai-policy/)**
 
-How are America's 187 R1 research universities handling generative AI? This project is a hand-coded dataset of every R1's AI policy, collected in summer 2025, plus a 2026 follow-up that rechecks each school. The website has a map of all 187 schools, a searchable policy explorer comparing each school's 2025 and 2026 policies, and charts of the patterns.
+How are America's 187 R1 research universities handling generative AI? This project is a hand-coded dataset of every R1 Insitutes AI policy, collected in summer 2025, plus a 2026 follow-up that rechecks each school. The website has a map of all 187 schools, a searchable policy explorer comparing each school's 2025 and 2026 policies, and charts of the patterns.
 
 ## Key findings
 
@@ -64,9 +64,9 @@ python src/build_site.py       # build docs/index.html
 ## Limitations
 
 - AI policies are spread across many offices. Each school is coded from its most authoritative page found, which may not capture every rule.
-- Coding permissiveness involves judgment. The 2026 variables were designed to be more objective.
+
 - The 2025 data didn't record the default rule separately, so some "changes" may reflect better measurement rather than policy change.
 
 ## Credits
 
-The 2025 dataset was built by **Aodhan Kawakyu-O'Connor** as a research assistant at the University of Rochester's Warner School of Education (May–Aug 2025). The cleaning, the 2026 recheck and the website are independent work.
+The 2025 dataset was built by **Aodhan Kawakyu-O'Connor** for the University of Rochester's Warner School of Education (May–Aug 2025).
