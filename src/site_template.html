@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Decides? Generative AI Policies at America's R1 Research Universities</title>
+<meta name="description" content="An interactive dataset of generative AI policies at all 187 U.S. R1 research universities: summer 2025 baseline and a 2026 follow-up.">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --navy: #0e3d7e; --blue: #257de0; --orange: #f47230;
+    --ink: #191919; --muted: #5c5c5c; --line: #e4e4e4; --bg: #ffffff; --soft: #f5f7fa;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.6; }
+  a { color: var(--navy); }
+  .topbar { background: var(--navy); color: #fff; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  .topbar .wrap { display: flex; justify-content: space-between; gap: 16px; padding: 10px 24px; flex-wrap: wrap; }
+  .topbar a { color: #fff; text-decoration: none; opacity: .9; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.hero { border-bottom: 1px solid var(--line); padding: 48px 0 36px; }
+  .kicker { color: var(--blue); font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 10px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 5vw, 50px); line-height: 1.12; margin: 0 0 18px; max-width: 900px; }
+  .dek { font-size: 19px; color: #333; max-width: 780px; margin: 0 0 22px; }
+  .byline { font-size: 14px; color: var(--muted); }
+  .byline strong { color: var(--ink); }
+  .tag { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; margin: 6px 6px 0 0; font-size: 12px; color: var(--muted); background: var(--soft); }
+  nav.toc { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; font-size: 14px; }
+  nav.toc a { text-decoration: none; color: var(--muted); white-space: nowrap; }
+  nav.toc a:hover { color: var(--navy); }
+  section { padding: 56px 0 8px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 32px; margin: 0 0 8px; }
+  h3 { font-size: 17px; margin: 28px 0 6px; }
+  .lede { color: #333; max-width: 780px; margin: 0 0 24px; font-size: 17px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 32px 0 8px; }
+  .tile { border: 1px solid var(--line); border-top: 4px solid var(--navy); border-radius: 6px; padding: 18px 18px 16px; background: #fff; }
+  .tile .num { font-family: var(--serif); font-size: 40px; line-height: 1.1; color: var(--navy); }
+  .tile .lbl { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 18px; background: #fff; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 7px 12px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--navy); color: #fff; }
+  select, input[type=search] { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; }
+  @media (max-width: 860px) { .mapgrid { grid-template-columns: 1fr; } }
+  .rank h4 { margin: 4px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .rank ol { margin: 0 0 18px; padding-left: 20px; font-size: 14px; }
+  .rank li { padding: 3px 0; border-bottom: 1px dashed var(--line); display: list-item; }
+  .rank li span { float: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .callout { background: var(--soft); border-left: 4px solid var(--blue); padding: 14px 18px; border-radius: 0 6px 6px 0; margin: 18px 0; max-width: 860px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { cursor: pointer; user-select: none; position: sticky; top: 0; background: #fff; font-weight: 600; white-space: nowrap; }
+  th:hover { color: var(--navy); }
+  .tablewrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .reg td, .reg th { text-align: right; white-space: nowrap; padding: 7px 8px; } .reg td:first-child, .reg th:first-child { text-align: left; }
+  .prose { max-width: 800px; }
+  .prose li { margin-bottom: 6px; }
+  footer { margin-top: 64px; background: var(--soft); border-top: 1px solid var(--line); padding: 32px 0 48px; font-size: 14px; color: var(--muted); }
+  .chart { width: 100%; height: 420px; }
+  .progress { height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); max-width: 520px; }
+  .progress div { height: 100%; background: var(--blue); }
+  .explorer { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .explorer { grid-template-columns: 1fr; } }
+  .results { list-style: none; margin: 10px 0 0; padding: 0; max-height: 470px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .results li { padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14px; }
+  .results li:hover, .results li.on { background: var(--soft); }
+  .results li small { color: var(--muted); display: block; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0 0 4px; }
+  .card .meta { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  .col { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .col h4 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--navy); }
+  .col dl { margin: 0; font-size: 14px; }
+  .col dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-top: 10px; }
+  .col dd { margin: 2px 0 0; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; background: var(--soft); border: 1px solid var(--line); margin: 2px 4px 2px 0; }
+  .pending { color: var(--muted); font-style: italic; }
+  .review { font-size: 12px; color: #8a5a00; background: #fff7e6; border: 1px solid #f2d39b; border-radius: 6px; padding: 6px 8px; margin-top: 10px; }
+  #map { height: 560px; }
+  td.wrap, th.wrap { text-align: left; white-space: normal; min-width: 180px; }
+  #nowTable td, #nowTable th { text-align: left; }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <span>Higher-education policy research · Generative AI governance</span>
+  <a href="https://github.com/aodhangit/r1-genai-policy">View code &amp; data on GitHub →</a>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <p class="kicker">United States · 187 R1 universities · 2025–2026</p>
+  <h1>Who decides? How America's top research universities govern generative AI</h1>
+  <p class="dek">A hand-coded dataset of AI policies at every U.S. R1 research university, collected in summer 2025 and now being rechecked for 2026. Search any school, compare its policy then and now, and see how the field is shifting.</p>
+  <div class="byline"><strong>Aodhan Kawakyu-O'Connor</strong> · Brandeis University · Dataset built as a research assistant at the University of Rochester Warner School of Education · Updated <span id="updated"></span></div>
+  <div><span class="tag">n = 187 institutions</span><span class="tag">2025 Carnegie Classifications</span><span class="tag">Summer 2025 baseline</span><span class="tag" id="tagCheck"></span></div>
+</div></header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#findings">Key findings</a><a href="#map-sec">Map</a><a href="#explorer-sec">Policy explorer</a><a href="#patterns">Patterns</a><a href="#then-now">2025 vs. 2026</a><a href="#methods">Methods</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="findings">
+  <h2>Key findings</h2>
+  <div class="tiles" id="tiles"></div>
+  <div class="callout" id="headline"></div>
+</section>
+
+<section id="map-sec">
+  <h2>Every R1, mapped</h2>
+  <p class="lede">Each dot is a university. Hover to see its name, or click it to open its policy in the explorer below.</p>
+  <div class="panel">
+    <div class="controls"><div class="seg" id="mapMode">
+      <button data-k="approach" class="on">Policy approach (2025)</button>
+      <button data-k="control">Public vs. private</button>
+      <button data-k="chatgpt">Names ChatGPT (2025)</button>
+      <button data-k="recheck">2026 recheck</button>
+    </div></div>
+    <div id="map"></div>
+    <p class="note">Locations are city-level. "Policy approach" summarizes how each institution's 2025 guidance handled student AI use.</p>
+  </div>
+</section>
+
+<section id="explorer-sec">
+  <h2>Policy explorer</h2>
+  <p class="lede">Search for a university to see what its AI guidance said in summer 2025 and, where rechecked, what it says now.</p>
+  <div class="explorer">
+    <div>
+      <input type="search" id="q" placeholder="Search a university or state…" style="width:100%">
+      <div class="controls" style="margin-top:10px"><label><input type="checkbox" id="onlyChecked"> Only rechecked in 2026</label></div>
+      <ul class="results" id="results"></ul>
+    </div>
+    <div class="panel card" id="card"></div>
+  </div>
+</section>
+
+<section id="patterns">
+  <h2>Patterns in the 2025 baseline</h2>
+  <p class="lede">The summer 2025 snapshot shows how fast R1 universities moved after ChatGPT launched in late 2022. Almost all of them chose to let instructors decide.</p>
+  <div class="two">
+    <div class="panel"><div id="toolsChart" class="chart" style="height:340px"></div></div>
+    <div class="panel"><div id="yearChart" class="chart" style="height:340px"></div></div>
+  </div>
+  <div class="panel" style="margin-top:20px"><div id="controlChart" class="chart" style="height:320px"></div>
+    <p class="note">Share of institutions in each approach, by control. Public and private R1s look very similar.</p></div>
+</section>
+
+<section id="then-now">
+  <h2>Then vs. now: the 2026 recheck</h2>
+  <p class="lede" id="recheckLede"></p>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p class="note" id="progressNote"></p>
+  <div class="tiles" id="tiles26"></div>
+  <div class="callout"><strong>How to read this.</strong> The 2026 recheck codes things the 2025 dataset didn't record separately, most importantly the <em>default rule</em>: what applies when an instructor says nothing. So a school that looks "stricter" in 2026 may have had the same rule in 2025 that the summer coding didn't capture. Where a page shows a revision date after summer 2025, the table says so.</div>
+  <div class="tablewrap" style="max-height:none"><table id="nowTable"></table></div>
+</section>
+
+<section id="methods" class="prose">
+  <h2>Methods</h2>
+  <h3>Summer 2025 baseline</h3>
+  <p>I identified all U.S. institutions in the 2025 Carnegie Classification's Research 1 tier and searched each one's website for official guidance on generative AI (provost or academic-integrity policies, teaching-center guidance, IT guidelines). For each institution I recorded whether guidance existed, the document type, how permissive it was, whether faculty discretion was mentioned, the tools named, allowed and prohibited uses, educational support, enforcement, the policy date and the source URL.</p>
+  <h3>2026 recheck</h3>
+  <p>Each institution's source is revisited and coded on a fixed set of variables:</p>
+  <ul>
+    <li><strong>Default rule:</strong> what applies to students when the instructor says nothing (prohibited / instructor decides / allowed / not stated)</li>
+    <li><strong>Disclosure:</strong> whether students must disclose or cite AI use</li>
+    <li><strong>AI detectors:</strong> whether AI-writing detectors are discouraged, not used, or endorsed</li>
+    <li><strong>Campus AI tools:</strong> AI tools the university licenses for students or staff</li>
+    <li><strong>Privacy warning:</strong> whether the guidance warns against entering confidential or student data</li>
+    <li><strong>Evidence:</strong> a short quote from the page and the date checked</li>
+  </ul>
+  <p>The first pass is AI-assisted (reading each page and proposing codes). Every code is then reviewed by me against the source, and flagged items are resolved by hand.</p>
+  <h3>Data quality fixes</h3>
+  <ul>
+    <li>The UT Austin and UT Dallas policy records were swapped in the original spreadsheet. Fixed using the policy URLs.</li>
+    <li>UMBC's 2025 link pointed to the University of Maryland, College Park. Replaced with UMBC's own guidance in the 2026 recheck.</li>
+    <li>About 20 hand-typed permissiveness labels (including typos) were standardized into four approaches.</li>
+    <li>Policy dates entered as text or Excel serial numbers were converted to years.</li>
+  </ul>
+  <h3>Limitations</h3>
+  <ul>
+    <li>Policies are spread across many offices. The source coded for each school is the most authoritative page found, not necessarily every rule that applies.</li>
+    <li>Permissiveness involves judgment. The 2026 variables were designed to be more objective.</li>
+    <li>The 2026 recheck is in progress, so pilot results describe a random sample and may change.</li>
+  </ul>
+  <h3>Credits</h3>
+  <p>The 2025 dataset was built by Aodhan Kawakyu-O'Connor as a research assistant at the University of Rochester's Warner School of Education. The cleaning, the 2026 recheck and this website are independent work. Institutional classifications are from the 2025 Carnegie Classifications of Institutions of Higher Education.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p><strong>Aodhan Kawakyu-O'Connor</strong> · B.A. Health: Science, Society &amp; Policy and Legal Studies, Brandeis University '27</p>
+  <p>Policy texts belong to their institutions; follow the source links for the official versions. This independent analysis is not endorsed by any university listed.</p>
+</div></footer>
+
+<script>
+const DATA = /*DATA*/null;
+const S = DATA.summary, U = DATA.schools;
+const BLUE = "#257de0", ORANGE = "#f47230", AQUA = "#00b894", GRAY = "#b9bec6", INK = "#191919", MUTED = "#5c5c5c";
+const FONT = { family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', size: 13, color: INK };
+const CFG = { displaylogo: false, responsive: true, topojsonURL: "https://cdn.jsdelivr.net/npm/plotly.js@2.35.2/dist/topojson/", modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"] };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pct = (a, b) => Math.round(100 * a / b) + "%";
+const LABEL = {
+  prohibited: "Prohibited unless the instructor allows it", instructor_decides: "Instructor decides", allowed: "Allowed unless the instructor says no", not_stated: "Not stated",
+  required: "Required", recommended: "Recommended", discouraged: "Discouraged", not_used: "Not licensed / not used", used: "Used", not_mentioned: "Not mentioned",
+};
+
+document.getElementById("updated").textContent = new Date(DATA.generated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+document.getElementById("tagCheck").textContent = `2026 recheck: ${S.checked} of ${S.n} done`;
+
+// ---------- tiles ----------
+const tile = (n, l) => `<div class="tile"><div class="num">${n}</div><div class="lbl">${l}</div></div>`;
+document.getElementById("tiles").innerHTML = [
+  tile(pct(S.has_policy, S.n), `of R1 universities (${S.has_policy} of ${S.n}) had public guidance on generative AI by summer 2025`),
+  tile(pct(S.instructor_decides, S.n), "left the decision to individual instructors, the dominant model by far"),
+  tile(pct(S.chatgpt, S.n), "named ChatGPT specifically; Gemini, Copilot and Claude were named far less often"),
+  tile(`${S.restrictive_default_26} of ${S.live}`, "rechecked schools now say AI is prohibited unless an instructor allows it (2026 pilot)"),
+].join("");
+document.getElementById("headline").innerHTML = `<strong>Bottom line:</strong> In 2025, America's top research universities governed AI the same way: they handed the decision to each instructor. The 2026 recheck suggests the next phase is about <em>defaults</em>. Some schools now say plainly that AI is off-limits unless an instructor allows it, while others provide campus-licensed AI tools and step back from AI detectors.`;
+
+// ---------- map ----------
+const MODES = {
+  approach: { f: s => s.y25.approach, cats: [["Instructor decides", BLUE], ["Restrictive", ORANGE], ["Supportive", AQUA], ["Unclear", GRAY]] },
+  control: { f: s => s.control, cats: [["Public", BLUE], ["Private", ORANGE]] },
+  chatgpt: { f: s => s.y25.chatgpt ? "Names ChatGPT" : "Doesn't name ChatGPT", cats: [["Names ChatGPT", BLUE], ["Doesn't name ChatGPT", GRAY]] },
+  recheck: { f: s => !s.y26 ? "Not yet rechecked" : s.y26.status === "live" ? "Rechecked" : "Needs a new source", cats: [["Rechecked", BLUE], ["Needs a new source", ORANGE], ["Not yet rechecked", GRAY]] },
+};
+function drawMap(mode) {
+  const m = MODES[mode];
+  const traces = m.cats.map(([cat, color]) => {
+    const pts = U.filter(s => m.f(s) === cat);
+    return {
+      type: "scattergeo", locationmode: "USA-states", name: `${cat} (${pts.length})`, lat: pts.map(s => s.lat), lon: pts.map(s => s.lon),
+      customdata: pts.map(s => [s.id, s.name, `${s.city}, ${s.state}`, s.control]),
+      hovertemplate: "<b>%{customdata[1]}</b><br>%{customdata[2]} · %{customdata[3]}<extra></extra>",
+      marker: { size: 9, color, opacity: 0.9, line: { color: "#fff", width: 1.2 } },
+    };
+  });
+  Plotly.react("map", traces, {
+    geo: { scope: "usa", projection: { type: "albers usa" }, showland: true, landcolor: "#f3f5f8", subunitcolor: "#d6dbe2", countrycolor: "#d6dbe2", showlakes: false, bgcolor: "rgba(0,0,0,0)" },
+    margin: { t: 10, b: 10, l: 0, r: 0 }, font: FONT, paper_bgcolor: "rgba(0,0,0,0)",
+    legend: { orientation: "h", x: 0, y: 1.06 }, hoverlabel: { bgcolor: "#fff", bordercolor: "#ccc", font: { color: INK } },
+  }, CFG).then(gd => {
+    gd.removeAllListeners && gd.removeAllListeners("plotly_click");
+    gd.on("plotly_click", e => { const id = e.points[0].customdata[0]; select(id); document.getElementById("explorer-sec").scrollIntoView({ behavior: "smooth" }); });
+  });
+}
+document.querySelectorAll("#mapMode button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#mapMode button").forEach(x => x.classList.toggle("on", x === b)); drawMap(b.dataset.k);
+});
+drawMap("approach");
+
+// ---------- explorer ----------
+let current = null;
+const field = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+function renderCard(s) {
+  const a = s.y25, b = s.y26;
+  const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>` : "";
+  const left = `<div class="col"><h4>Summer 2025</h4><dl>
+    ${field("Approach", `<span class="pill">${esc(a.approach)}</span>`)}
+    ${field("Policy document", esc(a.doc_type))}${field("Permissiveness (as coded)", esc(a.permissiveness))}
+    ${field("Tools named", esc(a.tools))}${field("Allowed uses", esc(a.allowed))}${field("Prohibited uses", esc(a.prohibited))}
+    ${field("Support for faculty & students", esc(a.support))}${field("Enforcement", esc(a.enforcement))}${field("Policy year", a.year)}
+    ${field("Source", link(a.url, "2025 source"))}</dl></div>`;
+  let right;
+  if (!b) right = `<div class="col"><h4>2026 recheck</h4><p class="pending">Not yet rechecked. This school is in the queue.</p></div>`;
+  else if (b.status !== "live") right = `<div class="col"><h4>2026 recheck · ${esc(b.checked)}</h4><p class="pending">The 2025 source no longer contains AI guidance. A replacement source is being located.</p>${b.note ? `<div class="review">${esc(b.note)}</div>` : ""}</div>`;
+  else right = `<div class="col"><h4>2026 recheck · ${esc(b.checked)}</h4><dl>
+    ${field("Default rule for students", `<span class="pill">${esc(LABEL[b.default_rule] || b.default_rule)}</span>`)}
+    ${field("Disclosure of AI use", esc(LABEL[b.disclosure]))}${field("AI-writing detectors", esc(LABEL[b.detectors]))}
+    ${field("Campus-provided AI tools", b.campus_tools.length ? b.campus_tools.map(t => `<span class="pill">${esc(t)}</span>`).join("") : "None mentioned")}
+    ${field("Tools named", esc(b.tools.join(", ")))}${field("Privacy warning", b.privacy ? "Yes" : "No")}
+    ${field("Page last updated", esc(b.updated))}${field("Evidence", b.quote ? `“${esc(b.quote)}”` : "")}
+    ${field("Source", link(b.url, "current source"))}</dl>${b.note ? `<div class="review">Review note: ${esc(b.note)}</div>` : ""}</div>`;
+  document.getElementById("card").innerHTML = `<h3>${esc(s.name)}</h3><div class="meta">${esc(s.city)}, ${esc(s.state)} · ${s.control}${s.size ? " · " + esc(s.size) : ""}</div><div class="cols">${left}${right}</div>`;
+}
+function renderList() {
+  const q = document.getElementById("q").value.toLowerCase().trim(), only = document.getElementById("onlyChecked").checked;
+  const hits = U.filter(s => (!only || s.y26) && (!q || s.name.toLowerCase().includes(q) || s.state.toLowerCase() === q || s.city.toLowerCase().includes(q)))
+    .sort((x, y) => x.name.localeCompare(y.name));
+  document.getElementById("results").innerHTML = hits.map(s => `<li data-id="${s.id}" class="${s.id === current ? "on" : ""}">${esc(s.name)}<small>${esc(s.city)}, ${esc(s.state)}${s.y26 ? " · rechecked 2026" : ""}</small></li>`).join("") || `<li class="pending">No matches</li>`;
+  document.querySelectorAll("#results li[data-id]").forEach(li => li.onclick = () => select(+li.dataset.id));
+}
+function select(id) { current = id; renderCard(U.find(s => s.id === id)); renderList(); }
+document.getElementById("q").oninput = renderList;
+document.getElementById("onlyChecked").onchange = renderList;
+select((U.find(s => s.name.startsWith("Stanford")) || U[0]).id);
+
+// ---------- patterns ----------
+const base = { font: FONT, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" };
+const tools = [["ChatGPT", "chatgpt"], ["Gemini / Bard", "gemini"], ["Microsoft Copilot", "copilot"], ["Claude", "claude"]].map(([l, k]) => [l, U.filter(s => s.y25[k]).length]).reverse();
+Plotly.newPlot("toolsChart", [{ type: "bar", orientation: "h", y: tools.map(t => t[0]), x: tools.map(t => t[1]), marker: { color: BLUE }, text: tools.map(t => `${t[1]} (${pct(t[1], S.n)})`), textposition: "outside", cliponaxis: false, hovertemplate: "%{y}: %{x} institutions<extra></extra>" }],
+  { ...base, title: { text: "AI tools named in 2025 policies", x: 0, font: { size: 15 } }, margin: { t: 40, r: 70, b: 40, l: 130 }, xaxis: { gridcolor: "#eee", title: { text: "Institutions" } } }, CFG);
+const yrs = {}; U.forEach(s => { if (s.y25.year) yrs[s.y25.year] = (yrs[s.y25.year] || 0) + 1; });
+const yk = Object.keys(yrs).sort();
+Plotly.newPlot("yearChart", [{ type: "bar", x: yk, y: yk.map(k => yrs[k]), marker: { color: BLUE }, text: yk.map(k => yrs[k]), textposition: "outside", cliponaxis: false, hovertemplate: "%{x}: %{y} policies<extra></extra>" }],
+  { ...base, title: { text: "Year of the policy document (2025 baseline)", x: 0, font: { size: 15 } }, margin: { t: 40, r: 20, b: 40, l: 50 }, xaxis: { type: "category" }, yaxis: { gridcolor: "#eee" } }, CFG);
+const cats = ["Instructor decides", "Restrictive", "Supportive", "Unclear"];
+const byC = c => { const g = U.filter(s => s.control === c); return cats.map(k => 100 * g.filter(s => s.y25.approach === k).length / g.length); };
+Plotly.newPlot("controlChart", ["Public", "Private"].map((c, i) => ({ type: "bar", name: `${c} (n=${U.filter(s => s.control === c).length})`, x: cats, y: byC(c), marker: { color: i ? ORANGE : BLUE }, text: byC(c).map(v => v.toFixed(0) + "%"), textposition: "outside", cliponaxis: false, hovertemplate: `${c}: %{y:.1f}%<extra></extra>` })),
+  { ...base, barmode: "group", margin: { t: 40, r: 20, b: 40, l: 50 }, yaxis: { ticksuffix: "%", gridcolor: "#eee", range: [0, 110] }, legend: { orientation: "h", x: 0, y: 1.15 } }, CFG);
+
+// ---------- then vs now ----------
+const L = S.live;
+document.getElementById("recheckLede").textContent = `The recheck is revisiting every institution in random batches. ${S.checked} schools have been rechecked so far (a random sample, weighted to match the public/private mix). ${S.needs_source} of them need a new source because their 2025 page no longer has AI guidance. Results below are from the ${L} with a live source.`;
+document.getElementById("progressBar").style.width = pct(S.checked, S.n);
+document.getElementById("progressNote").textContent = `${S.checked} of ${S.n} institutions rechecked (${pct(S.checked, S.n)}).`;
+document.getElementById("tiles26").innerHTML = [
+  tile(`${S.restrictive_default_26}/${L}`, "say AI is prohibited unless the instructor allows it"),
+  tile(`${S.disclosure_req_26}/${L}`, "require students to disclose or cite AI use"),
+  tile(`${S.campus_tools_26}/${L}`, "point users to campus-licensed AI tools (e.g., Copilot, Gemini, U-M GPT)"),
+  tile(`${S.detectors_disc_26}/${L}`, "discourage or don't license AI-writing detectors; none endorse them"),
+].join("");
+const checked = U.filter(s => s.y26).sort((a, b) => a.name.localeCompare(b.name));
+document.getElementById("nowTable").innerHTML = `<thead><tr><th>Institution</th><th class="wrap">Summer 2025 approach</th><th class="wrap">2026 default rule</th><th>Disclosure</th><th class="wrap">Campus AI tools</th><th>Page updated</th></tr></thead><tbody>` +
+  checked.map(s => { const b = s.y26; const live = b.status === "live";
+    return `<tr data-id="${s.id}" style="cursor:pointer"><td>${esc(s.name)}</td><td class="wrap">${esc(s.y25.approach)}</td><td class="wrap">${live ? esc(LABEL[b.default_rule]) : '<span class="pending">New source needed</span>'}</td><td>${live ? esc(LABEL[b.disclosure]) : ""}</td><td class="wrap">${esc(b.campus_tools.join(", "))}</td><td>${esc(b.updated)}</td></tr>`; }).join("") + "</tbody>";
+document.querySelectorAll("#nowTable tr[data-id]").forEach(tr => tr.onclick = () => { select(+tr.dataset.id); document.getElementById("explorer-sec").scrollIntoView({ behavior: "smooth" }); });
+</script>
+</body>
+</html>
